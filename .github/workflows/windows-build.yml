@@ -1,0 +1,29 @@
+name: Windows Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+      - name: Build solution
+        run: msbuild RadminExpress.sln /m /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yunlian-Operations-Manager
+          path: RadminExpress/bin/Release/
+          if-no-files-found: error
+          retention-days: 14

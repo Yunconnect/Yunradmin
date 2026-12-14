@@ -14,9 +14,18 @@ namespace RadminExpress
         {
             InitializeComponent();
             this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            this.logoPictureBox.Image = this.Icon.ToBitmap();
-            this.logoPictureBox.SizeMode = PictureBoxSizeMode.Zoom;
-            this.logoPictureBox.BackColor = System.Drawing.Color.FromArgb(8, 30, 86);
+            this.tableLayoutPanel.Controls.Remove(this.logoPictureBox);
+            this.tableLayoutPanel.ColumnStyles[0].Width = 40F;
+            this.tableLayoutPanel.ColumnStyles[1].Width = 60F;
+            System.Windows.Forms.Label brandTitle = new System.Windows.Forms.Label();
+            brandTitle.Text = "云联运维";
+            brandTitle.Dock = System.Windows.Forms.DockStyle.Fill;
+            brandTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            brandTitle.ForeColor = System.Drawing.Color.White;
+            brandTitle.BackColor = System.Drawing.Color.FromArgb(8, 30, 86);
+            brandTitle.Font = new System.Drawing.Font("Microsoft YaHei", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point);
+            this.tableLayoutPanel.Controls.Add(brandTitle, 0, 0);
+            this.tableLayoutPanel.SetRowSpan(brandTitle, 6);
             this.Text = String.Format("关于 {0}", AssemblyTitle);
             this.labelProductName.Text = AssemblyProduct;
             this.labelVersion.Text = String.Format("版本 {0}", AssemblyVersion);

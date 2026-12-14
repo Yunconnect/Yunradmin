@@ -19,7 +19,7 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
       - name: Build solution
-        run: msbuild RadminExpress.sln /m /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
+        run: msbuild RadminExpress.sln /restore /m /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:

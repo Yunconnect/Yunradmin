@@ -179,8 +179,7 @@
             this.btn_CANCEL.Click += new System.EventHandler(this.btn_CANCEL_Click);
             // 
             // textBox_pass
-            // 
-            this.textBox_pass.DataBindings.Add(new System.Windows.Forms.Binding("Text", global::RadminExpress.Properties.Settings.Default, "res_pass", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            //
             this.textBox_pass.Location = new System.Drawing.Point(422, 66);
             this.textBox_pass.Name = "textBox_pass";
             this.textBox_pass.PasswordChar = '*';
@@ -189,8 +188,7 @@
             this.textBox_pass.Text = global::RadminExpress.Properties.Settings.Default.res_pass;
             // 
             // textBox_user
-            // 
-            this.textBox_user.DataBindings.Add(new System.Windows.Forms.Binding("Text", global::RadminExpress.Properties.Settings.Default, "res_user", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            //
             this.textBox_user.Location = new System.Drawing.Point(270, 66);
             this.textBox_user.Name = "textBox_user";
             this.textBox_user.Size = new System.Drawing.Size(99, 21);
@@ -198,8 +196,7 @@
             this.textBox_user.Text = global::RadminExpress.Properties.Settings.Default.res_user;
             // 
             // textBox_port
-            // 
-            this.textBox_port.DataBindings.Add(new System.Windows.Forms.Binding("Text", global::RadminExpress.Properties.Settings.Default, "res_port", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            //
             this.textBox_port.Location = new System.Drawing.Point(439, 38);
             this.textBox_port.Name = "textBox_port";
             this.textBox_port.Size = new System.Drawing.Size(56, 21);

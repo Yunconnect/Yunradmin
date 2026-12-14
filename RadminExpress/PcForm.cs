@@ -94,9 +94,12 @@ namespace RadminExpress
                 dr.Read();
                 textBox_name.Text = dr["name"].ToString();
                 textBox_ip.Text = dr["ip"].ToString();
-                textBox_port.Text = dr["port"].ToString();
-                textBox_user.Text = dr["user"].ToString();
-                textBox_pass.Text = dr["pass"].ToString();
+                string savedPort = dr["port"].ToString();
+                string savedUser = dr["user"].ToString();
+                string savedPass = dr["pass"].ToString();
+                textBox_port.Text = String.IsNullOrWhiteSpace(savedPort) ? RadminBuildDefaults.Port : savedPort;
+                textBox_user.Text = String.IsNullOrWhiteSpace(savedUser) ? RadminBuildDefaults.UserName : savedUser;
+                textBox_pass.Text = String.IsNullOrWhiteSpace(savedPass) ? RadminBuildDefaults.Password : savedPass;
                 textBox_title.Text = dr["title"].ToString();
                 imgid = Convert.ToInt32(dr["img"]);
                 ICONView.Items[Convert.ToInt32(dr["img"])].Selected = true;

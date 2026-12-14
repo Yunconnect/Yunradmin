@@ -36,6 +36,9 @@ namespace RadminExpress
         {
             this.Icon = IconExtension.GetIcon16(Z.IconLibrary.Icon.EditButton);
             InitializeComponent();
+            textBox_user.Text = "admin";
+            textBox_pass.Text = String.Empty;
+            textBox_port.Text = "8095";
             SendMessage(this.ICONView.Handle, LVM_SETICONSPACING, 0, 0x10000 * 53 + 45); //70是行距，60是列距，一般比你的图片的宽高大一点点即可。大出来的部分便是间隙。
             
             conn = new SQLiteConnection("Data Source=" + dbfile + ";Pooling=true;FailIfMissing=True");

@@ -13,6 +13,9 @@ using System.Data.SQLite;
 using System.Diagnostics;
 using System.Threading;
 using System.Runtime.InteropServices;
+using System.Net.Sockets;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using DevComponents.DotNetBar;
 
 public enum RadminMode
@@ -37,6 +40,19 @@ namespace RadminExpress
 {
     public partial class MainForm : Office2007Form
     {
+        private const int OnlineIconOffset = 13;
+        private readonly BackgroundWorker onlineCheckWorker = new BackgroundWorker();
+
+        private sealed class OnlineCheckTarget
+        {
+            public ListViewItem Item;
+            public string Ip;
+            public int Port;
+            public int BaseIconIndex;
+            public bool IsValid;
+            public bool IsOnline;
+        }
+
         SQLiteConnection conn;
         string dbfile = DatabaseHelper.DatabasePath;
 
@@ -96,6 +112,8 @@ namespace RadminExpress
         {
             InitializeComponent();
             this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            onlineCheckWorker.DoWork += OnlineCheckWorker_DoWork;
+            onlineCheckWorker.RunWorkerCompleted += OnlineCheckWorker_RunWorkerCompleted;
         }
 
 
@@ -107,11 +125,16 @@ namespace RadminExpress
             //通过图像，设置ListView高度
             ImageList il = new ImageList();
             il.ImageSize = new Size(24, 24);
+            il.ColorDepth = ColorDepth.Depth32Bit;
             for (int i = 0; i < 12; i++)
             {
                 il.Images.Add(IconID(i));
             }
             il.Images.Add(IconID(20));      //群组图标单独加
+            for (int i = 0; i < 12; i++)
+            {
+                il.Images.Add(CreateOnlineIcon(IconID(i)));
+            }
 
             listPCList.SmallImageList = il;
             listClass.SmallImageList = il;
@@ -263,10 +286,126 @@ namespace RadminExpress
             //return IconExtension.GetImage32(Z.IconLibrary.Icon.User);
         }
 
+        private static Image CreateOnlineIcon(Image baseIcon)
+        {
+            Bitmap markedIcon = new Bitmap(24, 24, PixelFormat.Format32bppArgb);
+            using (Graphics graphics = Graphics.FromImage(markedIcon))
+            {
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                graphics.DrawImage(baseIcon, new Rectangle(0, 0, 24, 24));
+                using (SolidBrush border = new SolidBrush(Color.White))
+                    graphics.FillEllipse(border, 12, 12, 12, 12);
+                using (SolidBrush badge = new SolidBrush(Color.FromArgb(0, 145, 0)))
+                    graphics.FillEllipse(badge, 13, 13, 10, 10);
+                using (Pen check = new Pen(Color.White, 2.0f))
+                {
+                    check.StartCap = LineCap.Round;
+                    check.EndCap = LineCap.Round;
+                    graphics.DrawLines(check, new Point[] { new Point(15, 18), new Point(17, 20), new Point(21, 16) });
+                }
+            }
+            return markedIcon;
+        }
+
         private void ReLoadDB_Click(object sender, EventArgs e)
         {
-
+            if (onlineCheckWorker.IsBusy)
+                return;
             LoadData();
+            StartOnlineRefresh();
+        }
+
+        private void StartOnlineRefresh()
+        {
+            List<OnlineCheckTarget> targets = new List<OnlineCheckTarget>();
+            foreach (ListViewItem item in listPCList.Items)
+            {
+                int baseIconIndex = item.ImageIndex;
+                if (baseIconIndex >= OnlineIconOffset)
+                    baseIconIndex -= OnlineIconOffset;
+
+                int port;
+                bool validPort = Int32.TryParse(item.SubItems[3].Text, out port) && port > 0 && port <= 65535;
+                item.ImageIndex = baseIconIndex;
+                targets.Add(new OnlineCheckTarget
+                {
+                    Item = item,
+                    Ip = item.SubItems[2].Text,
+                    Port = validPort ? port : 0,
+                    BaseIconIndex = baseIconIndex,
+                    IsValid = validPort,
+                    IsOnline = false
+                });
+            }
+
+            if (targets.Count == 0)
+            {
+                INFO.Text = "没有可检测的终端";
+                return;
+            }
+
+            ReLoadDB.Enabled = false;
+            INFO.Text = "正在刷新在线状态...";
+            onlineCheckWorker.RunWorkerAsync(targets);
+        }
+
+        private void OnlineCheckWorker_DoWork(object sender, DoWorkEventArgs e)
+        {
+            List<OnlineCheckTarget> targets = (List<OnlineCheckTarget>)e.Argument;
+            Parallel.ForEach(targets.Where(target => target.IsValid),
+                new ParallelOptions { MaxDegreeOfParallelism = 16 },
+                target => target.IsOnline = IsTcpPortReachable(target.Ip, target.Port, 1200));
+            e.Result = targets;
+        }
+
+        private static bool IsTcpPortReachable(string host, int port, int timeoutMilliseconds)
+        {
+            TcpClient client = new TcpClient();
+            IAsyncResult result = null;
+            try
+            {
+                result = client.BeginConnect(host, port, null, null);
+                if (!result.AsyncWaitHandle.WaitOne(timeoutMilliseconds, false))
+                    return false;
+                client.EndConnect(result);
+                return client.Connected;
+            }
+            catch
+            {
+                return false;
+            }
+            finally
+            {
+                if (result != null)
+                    result.AsyncWaitHandle.Close();
+                client.Close();
+            }
+        }
+
+        private void OnlineCheckWorker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
+        {
+            ReLoadDB.Enabled = true;
+            if (e.Error != null)
+            {
+                INFO.Text = "在线刷新失败";
+                return;
+            }
+
+            List<OnlineCheckTarget> targets = (List<OnlineCheckTarget>)e.Result;
+            int onlineCount = 0;
+            foreach (OnlineCheckTarget target in targets)
+            {
+                if (target.IsOnline)
+                {
+                    target.Item.ImageIndex = OnlineIconOffset + target.BaseIconIndex;
+                    onlineCount++;
+                }
+                else
+                {
+                    target.Item.ImageIndex = target.BaseIconIndex;
+                }
+            }
+            INFO.Text = string.Format("在线刷新完成：在线 {0} 台，离线 {1} 台", onlineCount, targets.Count - onlineCount);
         }
 
         private void PC_ADD_Click(object sender, EventArgs e)

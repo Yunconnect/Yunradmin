@@ -38,7 +38,7 @@ namespace RadminExpress
         public int id = 0;
         public int imgid = 0;
         public bool EditMode = false;
-        string dbfile = System.Environment.CurrentDirectory + "\\Data.db";      //数据库文件地址
+        string dbfile = DatabaseHelper.DatabasePath;      //数据库文件地址
         SQLiteConnection conn;
 
         public ClassForm()

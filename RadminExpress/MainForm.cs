@@ -38,7 +38,7 @@ namespace RadminExpress
     public partial class MainForm : Office2007Form
     {
         SQLiteConnection conn;
-        string dbfile = System.Environment.CurrentDirectory + "\\Data.db";
+        string dbfile = DatabaseHelper.DatabasePath;
 
         #region Windows API 调用
         public static int WM_CHAR = 0x102;
@@ -95,6 +95,7 @@ namespace RadminExpress
         public MainForm()
         {
             InitializeComponent();
+            this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         }
 
 
@@ -189,7 +190,8 @@ namespace RadminExpress
 
             //设置默认选定
             listClass.Items[0].Selected = true;
-            listPCList.Items[0].Selected = true;
+            if (listPCList.Items.Count > 0)
+                listPCList.Items[0].Selected = true;
             listClass.ResumeLayout();      //更新数据完成
             listPCList.ResumeLayout();     //更新数据完成
 

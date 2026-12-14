@@ -30,7 +30,7 @@ namespace RadminExpress
         public string name, ip, port, user, pass, title;
         public int classid = 0,imgid = 0,id=0;
         SQLiteConnection conn;
-        string dbfile = System.Environment.CurrentDirectory + "\\Data.db";
+        string dbfile = DatabaseHelper.DatabasePath;
 
         public PcForm()
         {

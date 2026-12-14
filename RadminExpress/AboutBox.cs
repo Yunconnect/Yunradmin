@@ -14,6 +14,9 @@ namespace RadminExpress
         {
             InitializeComponent();
             this.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            this.logoPictureBox.Image = this.Icon.ToBitmap();
+            this.logoPictureBox.SizeMode = PictureBoxSizeMode.Zoom;
+            this.logoPictureBox.BackColor = System.Drawing.Color.FromArgb(8, 30, 86);
             this.Text = String.Format("关于 {0}", AssemblyTitle);
             this.labelProductName.Text = AssemblyProduct;
             this.labelVersion.Text = String.Format("版本 {0}", AssemblyVersion);

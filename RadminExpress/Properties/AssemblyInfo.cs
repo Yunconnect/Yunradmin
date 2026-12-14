@@ -8,9 +8,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("云联运维管理器")]
 [assembly: AssemblyDescription("云联运维管理器")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("云联软件科技")]
+[assembly: AssemblyCompany("出品")]
 [assembly: AssemblyProduct("云联运维管理器")]
-[assembly: AssemblyCopyright("Copyright © 2019 by Yunsoft  云联软件科技出品")]
+[assembly: AssemblyCopyright("Copyright © 2026 by Yunsoft.")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

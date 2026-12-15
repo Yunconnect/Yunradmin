@@ -183,6 +183,8 @@ namespace RadminExpress
                 listPCList.Items.Add(lvi);
             }
             int pc_num = dr.StepCount;
+            dr.Close();
+            cmd.Dispose();
             CloseSQL();
 
             OpenSQL();
@@ -208,7 +210,9 @@ namespace RadminExpress
                 listClass.Items.Add(lv);
             }
             int class_num = dr.StepCount;
-            cmd.Reset();
+            dr.Close();
+            cmd.Dispose();
+            CloseSQL();
             INFO.Text = string.Format("载入{1}个分类,{0}台计算机", pc_num, class_num);
 
             //设置默认选定
@@ -217,9 +221,6 @@ namespace RadminExpress
                 listPCList.Items[0].Selected = true;
             listClass.ResumeLayout();      //更新数据完成
             listPCList.ResumeLayout();     //更新数据完成
-
-            dr.Close();
-            CloseSQL();                    //关闭连接
         }
 
         private void OpenSQL()     //打开数据连接
@@ -611,26 +612,50 @@ namespace RadminExpress
 
         private void listPCList_MouseDoubleClick(object sender, MouseEventArgs e)
         {
+            ConnectSelectedItem((RadminMode)ts_Model.SelectedIndex);
+        }
+
+        private void ConnectSelectedItem(RadminMode mode)
+        {
             int pos = listPCList.Items.IndexOf(listPCList.FocusedItem);
-            if (pos >= 0)
+            if (pos < 0)
+                return;
+
+            int id;
+            if (!Int32.TryParse(listPCList.Items[pos].Text, out id))
+                return;
+
+            RadminInfo ra = new RadminInfo();
+            bool found = false;
+            OpenSQL();
+            try
             {
-                string id = listPCList.Items[pos].Text;
-                OpenSQL();
-                string sql = @"select * from PCList where id = " + id;
-                SQLiteCommand cmd = new SQLiteCommand(sql, conn);
-                SQLiteDataReader dr = cmd.ExecuteReader();
-                dr.Read();
-                RadminInfo ra = new RadminInfo();
-
-                ra.ip = dr["ip"].ToString();
-                ra.port = dr["port"].ToString();
-                ra.user = dr["user"].ToString();
-                ra.pass = dr["pass"].ToString();
-                ra.radmin_mode = (RadminMode)Enum.ToObject(typeof(RadminMode), ts_Model.SelectedIndex);// (int)ts_Model.SelectedIndex;
-                Thread thread = new Thread(new ParameterizedThreadStart(RadminConnect));
-                thread.Start((object)ra);
-
+                using (SQLiteCommand cmd = new SQLiteCommand("SELECT ip, port, user, pass FROM PcList WHERE id = @id", conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", id);
+                    using (SQLiteDataReader dr = cmd.ExecuteReader())
+                    {
+                        if (dr.Read())
+                        {
+                            ra.ip = dr["ip"].ToString();
+                            ra.port = dr["port"].ToString();
+                            ra.user = dr["user"].ToString();
+                            ra.pass = dr["pass"].ToString();
+                            ra.radmin_mode = mode;
+                            found = true;
+                        }
+                    }
+                }
             }
+            finally
+            {
+                CloseSQL();
+            }
+
+            if (!found)
+                return;
+            Thread thread = new Thread(new ParameterizedThreadStart(RadminConnect));
+            thread.Start((object)ra);
         }
         private void RunApp(string Path, string arg)
         {
@@ -755,122 +780,27 @@ namespace RadminExpress
 
         private void pc_ctx_1_Click(object sender, EventArgs e)
         {
-            int pos = listPCList.Items.IndexOf(listPCList.FocusedItem);
-            if (pos >= 0)
-            {
-                string id = listPCList.Items[pos].Text;
-                OpenSQL();
-                string sql = @"select * from PCList where id = " + id;
-                SQLiteCommand cmd = new SQLiteCommand(sql, conn);
-                SQLiteDataReader dr = cmd.ExecuteReader();
-                dr.Read();
-                RadminInfo ra = new RadminInfo();
-
-                ra.ip = dr["ip"].ToString();
-                ra.port = dr["port"].ToString();
-                ra.user = dr["user"].ToString();
-                ra.pass = dr["pass"].ToString();
-                ra.radmin_mode = (RadminMode)Enum.ToObject(typeof(RadminMode), 0);// (int)ts_Model.SelectedIndex;
-                Thread thread = new Thread(new ParameterizedThreadStart(RadminConnect));
-                thread.Start((object)ra);
-
-            }
+            ConnectSelectedItem(RadminMode.RemoteControl);
         }
 
         private void pc_ctx_2_Click(object sender, EventArgs e)
         {
-            int pos = listPCList.Items.IndexOf(listPCList.FocusedItem);
-            if (pos >= 0)
-            {
-                string id = listPCList.Items[pos].Text;
-                OpenSQL();
-                string sql = @"select * from PCList where id = " + id;
-                SQLiteCommand cmd = new SQLiteCommand(sql, conn);
-                SQLiteDataReader dr = cmd.ExecuteReader();
-                dr.Read();
-                RadminInfo ra = new RadminInfo();
-
-                ra.ip = dr["ip"].ToString();
-                ra.port = dr["port"].ToString();
-                ra.user = dr["user"].ToString();
-                ra.pass = dr["pass"].ToString();
-                ra.radmin_mode = (RadminMode)Enum.ToObject(typeof(RadminMode), 1);// (int)ts_Model.SelectedIndex;
-                Thread thread = new Thread(new ParameterizedThreadStart(RadminConnect));
-                thread.Start((object)ra);
-
-            }
+            ConnectSelectedItem(RadminMode.DisplayScreen);
         }
 
         private void pc_ctx_3_Click(object sender, EventArgs e)
         {
-            int pos = listPCList.Items.IndexOf(listPCList.FocusedItem);
-            if (pos >= 0)
-            {
-                string id = listPCList.Items[pos].Text;
-                OpenSQL();
-                string sql = @"select * from PCList where id = " + id;
-                SQLiteCommand cmd = new SQLiteCommand(sql, conn);
-                SQLiteDataReader dr = cmd.ExecuteReader();
-                dr.Read();
-                RadminInfo ra = new RadminInfo();
-
-                ra.ip = dr["ip"].ToString();
-                ra.port = dr["port"].ToString();
-                ra.user = dr["user"].ToString();
-                ra.pass = dr["pass"].ToString();
-                ra.radmin_mode = (RadminMode)Enum.ToObject(typeof(RadminMode), 2);// (int)ts_Model.SelectedIndex;
-                Thread thread = new Thread(new ParameterizedThreadStart(RadminConnect));
-                thread.Start((object)ra);
-
-            }
+            ConnectSelectedItem(RadminMode.FileTransfer);
         }
 
         private void pc_ctx_4_Click(object sender, EventArgs e)
         {
-            int pos = listPCList.Items.IndexOf(listPCList.FocusedItem);
-            if (pos >= 0)
-            {
-                string id = listPCList.Items[pos].Text;
-                OpenSQL();
-                string sql = @"select * from PCList where id = " + id;
-                SQLiteCommand cmd = new SQLiteCommand(sql, conn);
-                SQLiteDataReader dr = cmd.ExecuteReader();
-                dr.Read();
-                RadminInfo ra = new RadminInfo();
-
-                ra.ip = dr["ip"].ToString();
-                ra.port = dr["port"].ToString();
-                ra.user = dr["user"].ToString();
-                ra.pass = dr["pass"].ToString();
-                ra.radmin_mode = (RadminMode)Enum.ToObject(typeof(RadminMode), 3);// (int)ts_Model.SelectedIndex;
-                Thread thread = new Thread(new ParameterizedThreadStart(RadminConnect));
-                thread.Start((object)ra);
-
-            }
+            ConnectSelectedItem(RadminMode.RemoteCommand);
         }
 
         private void pc_ctx_5_Click(object sender, EventArgs e)
         {
-            int pos = listPCList.Items.IndexOf(listPCList.FocusedItem);
-            if (pos >= 0)
-            {
-                string id = listPCList.Items[pos].Text;
-                OpenSQL();
-                string sql = @"select * from PCList where id = " + id;
-                SQLiteCommand cmd = new SQLiteCommand(sql, conn);
-                SQLiteDataReader dr = cmd.ExecuteReader();
-                dr.Read();
-                RadminInfo ra = new RadminInfo();
-
-                ra.ip = dr["ip"].ToString();
-                ra.port = dr["port"].ToString();
-                ra.user = dr["user"].ToString();
-                ra.pass = dr["pass"].ToString();
-                ra.radmin_mode = (RadminMode)Enum.ToObject(typeof(RadminMode), 4);// (int)ts_Model.SelectedIndex;
-                Thread thread = new Thread(new ParameterizedThreadStart(RadminConnect));
-                thread.Start((object)ra);
-
-            }
+            ConnectSelectedItem(RadminMode.RemoteShutdown);
         }
 
     }
